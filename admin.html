@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Nadia Govt. Modal Madrasa</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- ===================== LOGIN GATE ===================== -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-mark">ن</div>
+    <h1>Admin Panel</h1>
+    <p class="sub">Nadia Govt. Modal Madrasa — restricted area. Enter the admin password to continue.</p>
+    <div class="gate-error" id="gate-error">Incorrect password. Try again.</div>
+    <form id="gate-form">
+      <div class="gate-field">
+        <label for="gate-password">Password</label>
+        <input type="password" id="gate-password" autocomplete="current-password" placeholder="Enter admin password">
+      </div>
+      <button type="submit" class="gate-btn">Unlock Panel</button>
+    </form>
+    <div class="gate-hint">This page is for school staff only. Session ends when this tab closes.</div>
+  </div>
+</div>
+
+<!-- ===================== ADMIN SHELL ===================== -->
+<div class="shell" id="shell">
+
+  <div class="mobile-bar">
+    <button id="open-sidebar">☰ Menu</button>
+    <strong style="color:#fff;font-size:.9rem;">Admin Panel</strong>
+    <span style="width:40px;"></span>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="mark">ن</div>
+      <div>
+        <div class="title">Admin Panel</div>
+        <div class="label">Nadia Modal Madrasa</div>
+      </div>
+    </div>
+    <nav class="side-nav" id="side-nav">
+      <button data-panel="panel-dashboard" class="active"><span class="ic">📊</span> Dashboard</button>
+      <button data-panel="panel-settings"><span class="ic">🏫</span> School Details</button>
+      <button data-panel="panel-notices"><span class="ic">📢</span> Announcements</button>
+      <button data-panel="panel-results"><span class="ic">📑</span> Student Results</button>
+      <button data-panel="panel-admissions"><span class="ic">📝</span> Admissions <span class="badge" id="badge-admissions" style="display:none;"></span></button>
+      <button data-panel="panel-appointments"><span class="ic">📅</span> Appointments <span class="badge" id="badge-appointments" style="display:none;"></span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="logout-btn" id="logout-btn"><span>🔒</span> Log Out</button>
+      <a href="index.html" target="_blank" class="view-site-link">View public site ↗</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="panel active" id="panel-dashboard">
+      <div class="main-head">
+        <div>
+          <h2>Dashboard Overview</h2>
+          <p>A quick look at admissions, appointments, and student records.</p>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="top"><div class="ic">📝</div></div>
+          <div class="num" id="stat-admissions">0</div>
+          <div class="label">Total Admissions</div>
+          <div class="pending" id="stat-admissions-pending"></div>
+        </div>
+        <div class="stat-card">
+          <div class="top"><div class="ic">📅</div></div>
+          <div class="num" id="stat-appointments">0</div>
+          <div class="label">Total Appointments</div>
+          <div class="pending" id="stat-appointments-pending"></div>
+        </div>
+        <div class="stat-card">
+          <div class="top"><div class="ic">🎓</div></div>
+          <div class="num" id="stat-students">0</div>
+          <div class="label">Total Students (Results)</div>
+        </div>
+        <div class="stat-card">
+          <div class="top"><div class="ic">📢</div></div>
+          <div class="num" id="stat-notices">0</div>
+          <div class="label">Active Announcements</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Latest Admissions</h3></div>
+        <div class="table-wrap">
+          <table class="admin-table"><tbody id="dash-admissions"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Upcoming Appointments</h3></div>
+        <div class="table-wrap">
+          <table class="admin-table"><tbody id="dash-appointments"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCHOOL DETAILS ================= -->
+    <section class="panel" id="panel-settings">
+      <div class="main-head">
+        <div>
+          <h2>School Details</h2>
+          <p>These details power the homepage, about page, and contact page.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Identity</h3></div>
+        <div class="admin-row">
+          <div class="admin-field"><label>School name</label><input id="set-name"></div>
+          <div class="admin-field"><label>Established (year)</label><input id="set-established" type="number"></div>
+        </div>
+        <div class="admin-field"><label>Homepage tagline</label><input id="set-tagline"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>About — Description &amp; Mission</h3></div>
+        <div class="admin-field"><label>School description (history, facilities overview)</label><textarea id="set-description" style="min-height:140px;"></textarea></div>
+        <div class="admin-field"><label>Mission statement</label><textarea id="set-mission"></textarea></div>
+        <div class="admin-field"><label>Facilities (one per line)</label><textarea id="set-facilities" style="min-height:120px;"></textarea></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Leadership</h3></div>
+        <div class="admin-field"><label>Principal name</label><input id="set-principal"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Class Teachers</h3></div>
+        <p style="margin-bottom:16px;">Used on the Appointment page so visitors can book the right class teacher.</p>
+        <div id="class-teacher-rows"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Contact Info</h3></div>
+        <div class="admin-row">
+          <div class="admin-field"><label>Phone</label><input id="set-phone"></div>
+          <div class="admin-field"><label>Email</label><input id="set-email"></div>
+        </div>
+        <div class="admin-field"><label>Address</label><input id="set-address"></div>
+        <div class="admin-field"><label>Office hours</label><input id="set-hours"></div>
+      </div>
+
+      <button class="admin-btn" id="save-settings">Save All Changes</button>
+    </section>
+
+    <!-- ================= ANNOUNCEMENTS ================= -->
+    <section class="panel" id="panel-notices">
+      <div class="main-head">
+        <div>
+          <h2>Announcements</h2>
+          <p>These appear on the homepage notice board.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Post a new announcement</h3></div>
+        <div class="admin-row">
+          <div class="admin-field"><label>Title</label><input id="notice-title" placeholder="e.g. Half-Yearly Exam Routine"></div>
+          <div class="admin-field"><label>Date</label><input id="notice-date" type="date"></div>
+        </div>
+        <div class="admin-field"><label>Details</label><textarea id="notice-body" placeholder="Short description"></textarea></div>
+        <button class="admin-btn" id="add-notice">Post Announcement</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>All Announcements</h3></div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Date</th><th>Title</th><th>Details</th><th>Actions</th></tr></thead>
+            <tbody id="notice-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RESULTS ================= -->
+    <section class="panel" id="panel-results">
+      <div class="main-head">
+        <div>
+          <h2>Student Results</h2>
+          <p>Add, edit, or remove results students can search for on the public site.</p>
+        </div>
+        <button class="admin-btn" id="open-result-form">+ Add Student Result</button>
+      </div>
+
+      <div class="card" id="result-form-card" style="display:none;">
+        <div class="card-head"><h3 id="result-form-title">Add Student Result</h3></div>
+        <input type="hidden" id="result-edit-id">
+        <div class="admin-row">
+          <div class="admin-field"><label>Student name</label><input id="result-name"></div>
+          <div class="admin-field"><label>Roll number</label><input id="result-roll"></div>
+        </div>
+        <div class="admin-row">
+          <div class="admin-field">
+            <label>Class</label>
+            <select id="result-class">
+              <option>Play</option><option>Nursery</option><option>One</option><option>Two</option>
+              <option>Three</option><option>Four</option><option>Five</option><option>Six</option>
+              <option>Seven</option><option>Eight</option><option>Nine</option><option>Ten</option>
+            </select>
+          </div>
+          <div class="admin-field"><label>Exam title</label><input id="result-exam" placeholder="e.g. Half-Yearly Examination 2026"></div>
+        </div>
+
+        <div class="divider"></div>
+        <label style="display:block;font-size:.8rem;font-weight:600;margin-bottom:10px;color:var(--slate-200);">Subjects</label>
+        <div id="subject-rows"></div>
+        <button type="button" class="admin-btn admin-btn-outline" id="add-subject-row" style="margin-bottom:18px;">+ Add Subject</button>
+        <div class="divider"></div>
+
+        <div class="row-actions">
+          <button class="admin-btn" id="save-result">Save Result</button>
+          <button class="admin-btn admin-btn-outline" id="cancel-result">Cancel</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>All Results</h3></div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Name</th><th>Roll</th><th>Class</th><th>Exam</th><th>Result</th><th>Actions</th></tr></thead>
+            <tbody id="result-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ADMISSIONS ================= -->
+    <section class="panel" id="panel-admissions">
+      <div class="main-head">
+        <div>
+          <h2>Admission Applications</h2>
+          <p>Review applications submitted through the public admission form.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Student</th><th>DOB</th><th>Class</th><th>Parent</th><th>Phone</th><th>Address</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admission-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= APPOINTMENTS ================= -->
+    <section class="panel" id="panel-appointments">
+      <div class="main-head">
+        <div>
+          <h2>Appointment Requests</h2>
+          <p>Review and manage appointment requests for the Principal and TIC.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Visitor</th><th>Phone</th><th>With</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="appointment-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

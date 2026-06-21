@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — Nadia Govt. Modal Madrasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="breadcrumb">Get in touch</span>
+      <h1>Contact Us</h1>
+      <p>Reach the school office for admissions, results, or general questions.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container contact-grid">
+      <div class="reveal">
+        <div class="divider-gold"></div>
+        <h2>School Information</h2>
+        <div class="info-row">
+          <div class="icon">📍</div>
+          <div><div class="label">Address</div><div class="value" id="c-address">—</div></div>
+        </div>
+        <div class="info-row">
+          <div class="icon">📞</div>
+          <div><div class="label">Phone</div><div class="value" id="c-phone">—</div></div>
+        </div>
+        <div class="info-row">
+          <div class="icon">✉️</div>
+          <div><div class="label">Email</div><div class="value" id="c-email">—</div></div>
+        </div>
+        <div class="info-row">
+          <div class="icon">🕘</div>
+          <div><div class="label">Office hours</div><div class="value" id="c-hours">—</div></div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="form-card">
+          <div class="alert alert-success" id="form-success">✅ <span>Thanks — your message details are noted below for your reference. Please call or email us directly for the fastest response.</span></div>
+          <h3 style="margin-top:0;">Send a Message</h3>
+          <p style="font-size:.88rem;">This form doesn't send email automatically — please follow up by phone or email using the details on the left for anything urgent.</p>
+          <form id="contact-form" novalidate>
+            <div class="field" id="f-name">
+              <label for="i-name">Your name *</label>
+              <input type="text" id="i-name" placeholder="Full name">
+              <div class="error-msg">Enter your name.</div>
+            </div>
+            <div class="field" id="f-email">
+              <label for="i-email">Email or phone *</label>
+              <input type="text" id="i-email" placeholder="Email address or phone number">
+              <div class="error-msg">Enter a way to reach you.</div>
+            </div>
+            <div class="field" id="f-message">
+              <label for="i-message">Message *</label>
+              <textarea id="i-message" placeholder="How can we help?"></textarea>
+              <div class="error-msg">Write a short message.</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  (function(){
+    const s = DB.getSettings();
+    document.getElementById("c-address").textContent = s.address;
+    document.getElementById("c-phone").textContent = s.phone;
+    document.getElementById("c-email").textContent = s.email;
+    document.getElementById("c-hours").textContent = s.officeHours;
+
+    const form = document.getElementById("contact-form");
+    const successBox = document.getElementById("form-success");
+    const fields = {
+      name: { el: document.getElementById("i-name"), wrap: document.getElementById("f-name") },
+      email: { el: document.getElementById("i-email"), wrap: document.getElementById("f-email") },
+      message: { el: document.getElementById("i-message"), wrap: document.getElementById("f-message") },
+    };
+    function setInvalid(f, invalid){ f.wrap.classList.toggle("invalid", invalid); }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let ok = true;
+      Object.values(fields).forEach(f => {
+        const empty = !f.el.value.trim();
+        setInvalid(f, empty);
+        if (empty) ok = false;
+      });
+      if (!ok) return;
+      successBox.classList.add("show");
+      form.reset();
+      UI.toast("Message noted. Please also call or email for urgent matters.");
+    });
+  })();
+</script>
+</body>
+</html>

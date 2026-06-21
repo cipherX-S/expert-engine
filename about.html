@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Nadia Govt. Modal Madrasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="breadcrumb">About the school</span>
+      <h1 id="about-title">About Us</h1>
+      <p id="about-sub">History, mission, and facilities.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid-2">
+      <div class="reveal">
+        <div class="divider-gold"></div>
+        <h2>Our History</h2>
+        <p id="about-description" class="prose">Loading…</p>
+      </div>
+      <div class="reveal">
+        <div class="divider-gold"></div>
+        <h2>Our Mission</h2>
+        <p id="about-mission" class="prose">Loading…</p>
+
+        <h3>Facilities on campus</h3>
+        <ul class="prose" id="about-facilities"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Leadership</span>
+        <h2>Who runs the school</h2>
+      </div>
+      <div class="grid-2">
+        <div class="feature-card reveal">
+          <div class="icon">🎓</div>
+          <h3 id="principal-name">Principal</h3>
+          <p>Principal — oversees academics, staff, and overall school direction.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="icon">📘</div>
+          <h3>Class Teachers</h3>
+          <p>Each class has its own teacher, responsible for day-to-day lessons and student welfare.</p>
+          <ul class="prose" id="class-teacher-list" style="list-style:disc;margin-left:1.2em;margin-top:10px;"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  (function(){
+    const s = DB.getSettings();
+    document.getElementById("about-title").textContent = "About " + s.schoolName;
+    document.getElementById("about-sub").textContent = "Established " + s.established + " — " + s.tagline;
+    document.getElementById("about-description").textContent = s.description;
+    document.getElementById("about-mission").textContent = s.mission;
+    document.getElementById("about-facilities").innerHTML = s.facilities.map(f => `<li>${UI.escapeHtml(f)}</li>`).join("");
+    document.getElementById("principal-name").textContent = "Principal: " + s.principalName;
+
+    const classTeachers = s.classTeachers || {};
+    document.getElementById("class-teacher-list").innerHTML = Object.keys(classTeachers)
+      .map(cls => `<li>Class ${UI.escapeHtml(cls)}: ${UI.escapeHtml(classTeachers[cls])}</li>`)
+      .join("");
+
+    UI.initReveal();
+  })();
+</script>
+</body>
+</html>

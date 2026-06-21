@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admission — Nadia Govt. Modal Madrasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="breadcrumb">Admission</span>
+      <h1>Online Admission Form</h1>
+      <p>Fill in your child's details below. We'll review the application and contact you using the phone number provided.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="max-width:760px;">
+      <div class="form-card">
+        <div class="alert alert-success" id="form-success">✅ <span></span></div>
+        <div class="alert alert-error" id="form-error">⚠️ <span>Please fix the highlighted fields and try again.</span></div>
+
+        <form id="admission-form" novalidate>
+          <div class="form-row">
+            <div class="field" id="f-name">
+              <label for="i-name">Student name *</label>
+              <input type="text" id="i-name" placeholder="Full name of the student">
+              <div class="error-msg">Enter the student's full name.</div>
+            </div>
+            <div class="field" id="f-dob">
+              <label for="i-dob">Date of birth *</label>
+              <input type="date" id="i-dob">
+              <div class="error-msg">Select a valid date of birth.</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field" id="f-class">
+              <label for="i-class">Class applying for *</label>
+              <select id="i-class">
+                <option value="">Select a class</option>
+                <option>Play</option><option>Nursery</option><option>One</option><option>Two</option>
+                <option>Three</option><option>Four</option><option>Five</option><option>Six</option>
+                <option>Seven</option><option>Eight</option><option>Nine</option><option>Ten</option>
+              </select>
+              <div class="error-msg">Select the class being applied for.</div>
+            </div>
+            <div class="field" id="f-parent">
+              <label for="i-parent">Parent / guardian name *</label>
+              <input type="text" id="i-parent" placeholder="Full name of parent or guardian">
+              <div class="error-msg">Enter the parent or guardian's name.</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field" id="f-phone">
+              <label for="i-phone">Phone number *</label>
+              <input type="tel" id="i-phone" placeholder="e.g. 01XXXXXXXXX">
+              <div class="error-msg">Enter a valid phone number (at least 10 digits).</div>
+            </div>
+            <div class="field" id="f-address">
+              <label for="i-address">Address *</label>
+              <input type="text" id="i-address" placeholder="Village/Area, Upazila, District">
+              <div class="error-msg">Enter the home address.</div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Submit Application</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  (function(){
+    const form = document.getElementById("admission-form");
+    const successBox = document.getElementById("form-success");
+    const errorBox = document.getElementById("form-error");
+
+    const fields = {
+      name:    { el: document.getElementById("i-name"),    wrap: document.getElementById("f-name") },
+      dob:     { el: document.getElementById("i-dob"),     wrap: document.getElementById("f-dob") },
+      cls:     { el: document.getElementById("i-class"),   wrap: document.getElementById("f-class") },
+      parent:  { el: document.getElementById("i-parent"),  wrap: document.getElementById("f-parent") },
+      phone:   { el: document.getElementById("i-phone"),   wrap: document.getElementById("f-phone") },
+      address: { el: document.getElementById("i-address"), wrap: document.getElementById("f-address") },
+    };
+
+    function setInvalid(field, invalid){
+      field.wrap.classList.toggle("invalid", invalid);
+    }
+
+    function validate(){
+      let ok = true;
+      successBox.classList.remove("show");
+
+      if (!fields.name.el.value.trim()) { setInvalid(fields.name, true); ok = false; } else setInvalid(fields.name, false);
+
+      const dobVal = fields.dob.el.value;
+      const dobOk = dobVal && new Date(dobVal) < new Date();
+      setInvalid(fields.dob, !dobOk); if (!dobOk) ok = false;
+
+      const clsOk = !!fields.cls.el.value;
+      setInvalid(fields.cls, !clsOk); if (!clsOk) ok = false;
+
+      if (!fields.parent.el.value.trim()) { setInvalid(fields.parent, true); ok = false; } else setInvalid(fields.parent, false);
+
+      const digits = fields.phone.el.value.replace(/\D/g, "");
+      const phoneOk = digits.length >= 10;
+      setInvalid(fields.phone, !phoneOk); if (!phoneOk) ok = false;
+
+      if (!fields.address.el.value.trim()) { setInvalid(fields.address, true); ok = false; } else setInvalid(fields.address, false);
+
+      errorBox.classList.toggle("show", !ok);
+      return ok;
+    }
+
+    Object.values(fields).forEach(f => {
+      f.el.addEventListener("input", () => { if (f.wrap.classList.contains("invalid")) validate(); });
+      f.el.addEventListener("change", () => { if (f.wrap.classList.contains("invalid")) validate(); });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+
+      const record = DB.addAdmission({
+        studentName: fields.name.el.value.trim(),
+        dob: fields.dob.el.value,
+        classApplying: fields.cls.el.value,
+        parentName: fields.parent.el.value.trim(),
+        phone: fields.phone.el.value.trim(),
+        address: fields.address.el.value.trim(),
+      });
+
+      successBox.querySelector("span").textContent =
+        `Application submitted for ${record.studentName}. Reference ID: ${record.id}. We'll contact you on ${record.phone}.`;
+      successBox.classList.add("show");
+      errorBox.classList.remove("show");
+      form.reset();
+      UI.toast("Admission application submitted.");
+    });
+  })();
+</script>
+</body>
+</html>

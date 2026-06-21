@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Results — Nadia Govt. Modal Madrasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="breadcrumb">Academics</span>
+      <h1>Class Results</h1>
+      <p>Search by student name, roll number, or class to view marks, grade, and pass/fail status.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <form class="search-bar" id="search-form" novalidate>
+        <div class="field">
+          <label for="s-name">Student name</label>
+          <input type="text" id="s-name" placeholder="e.g. Rahim Ahmed">
+        </div>
+        <div class="field">
+          <label for="s-roll">Roll number</label>
+          <input type="text" id="s-roll" placeholder="e.g. 101">
+        </div>
+        <div class="field">
+          <label for="s-class">Class</label>
+          <select id="s-class">
+            <option value="">Any class</option>
+            <option>Play</option><option>Nursery</option><option>One</option><option>Two</option>
+            <option>Three</option><option>Four</option><option>Five</option><option>Six</option>
+            <option>Seven</option><option>Eight</option><option>Nine</option><option>Ten</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0 0 auto;align-self:flex-end;">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+      </form>
+
+      <div id="results-output"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  (function(){
+    const form = document.getElementById("search-form");
+    const output = document.getElementById("results-output");
+
+    function renderEmpty(message, glyph){
+      output.innerHTML = `
+        <div class="empty-state reveal in">
+          <div class="glyph">${glyph}</div>
+          <p>${message}</p>
+        </div>`;
+    }
+
+    function renderResults(list){
+      if (list.length === 0){
+        renderEmpty("No result found. Double-check the name, roll number, or class and try again.", "🔍");
+        return;
+      }
+      output.innerHTML = list.map(r => {
+        const sum = DB.summarizeResult(r);
+        const rowsHtml = r.subjects.map(sub => {
+          const pct = (sub.marks / sub.total) * 100;
+          const g = DB.gradeFor(pct);
+          return `<tr>
+            <td>${UI.escapeHtml(sub.name)}</td>
+            <td>${sub.marks} / ${sub.total}</td>
+            <td><span class="grade-pill">${g.letter}</span></td>
+          </tr>`;
+        }).join("");
+
+        return `
+          <div class="result-card reveal in">
+            <div class="result-head">
+              <div>
+                <h3>${UI.escapeHtml(r.name)}</h3>
+                <div class="meta">Roll ${UI.escapeHtml(r.roll)} · Class ${UI.escapeHtml(r.class)} · ${UI.escapeHtml(r.examTitle || "")}</div>
+              </div>
+              <span class="status-badge ${sum.overall.pass ? "status-pass" : "status-fail"}">
+                ${sum.overall.pass ? "Pass" : "Fail"} · Grade ${sum.overall.letter}
+              </span>
+            </div>
+            <table>
+              <thead><tr><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr>
+                  <td>Total</td>
+                  <td>${sum.totalMarks} / ${sum.totalFull}</td>
+                  <td>${sum.percent.toFixed(1)}%</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+      }).join("");
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("s-name").value;
+      const roll = document.getElementById("s-roll").value;
+      const cls = document.getElementById("s-class").value;
+
+      if (!name.trim() && !roll.trim() && !cls){
+        renderEmpty("Enter a name, roll number, or class to search.", "✏️");
+        return;
+      }
+      const matches = DB.findResults({ name, roll, cls });
+      renderResults(matches);
+    });
+
+    renderEmpty("Enter a student's name, roll number, or class above to view their result.", "📄");
+  })();
+</script>
+</body>
+</html>

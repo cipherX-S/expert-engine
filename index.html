@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nadia Govt. Modal Madrasa (English Medium)</title>
+<meta name="description" content="Official website of Nadia Govt. Modal Madrasa (English Medium), established 2014.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="hero-eyebrow"><span class="dot"></span> Welcome to our school</div>
+        <h1>Nadia Govt. Modal Madrasa <span class="accent">(English Medium)</span></h1>
+        <p class="lead" id="hero-lead">Loading school information…</p>
+        <div class="hero-actions">
+          <a href="admission.html" class="btn btn-primary">Apply for Admission</a>
+          <a href="results.html" class="btn btn-outline">Check Results</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><span class="num" id="stat-students">—</span><span class="label">Students on Record</span></div>
+          <div class="hero-stat"><span class="num" id="stat-est">2014</span><span class="label">Established</span></div>
+          <div class="hero-stat"><span class="num" id="stat-notices">—</span><span class="label">Active Notices</span></div>
+        </div>
+      </div>
+      <div class="hero-seal-wrap">
+        <div class="hero-seal">
+          <span class="seal-year" id="seal-year">2014</span>
+          <span class="seal-label">Established</span>
+          <span class="seal-sub" id="seal-sub">Nadia Govt. Modal Madrasa</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notice board -->
+  <section class="section">
+    <div class="container">
+      <div class="board reveal">
+        <div class="board-head">
+          <div>
+            <span class="eyebrow">Notice Board</span>
+            <h2>What's pinned this week</h2>
+          </div>
+          <a href="contact.html" class="btn btn-light" style="padding:10px 20px;font-size:.85rem;">Ask the office</a>
+        </div>
+        <div class="board-grid" id="notice-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick links -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Get things done</span>
+        <h2>Everything a student or parent needs, in one place</h2>
+      </div>
+      <div class="grid-3">
+        <div class="feature-card reveal">
+          <div class="icon">📊</div>
+          <h3>Check Results</h3>
+          <p>Look up marks and grade by name, roll number, or class — no waiting for the office.</p>
+          <p style="margin-top:14px;"><a href="results.html" class="btn btn-outline" style="padding:9px 18px;font-size:.85rem;">Open Results</a></p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="icon">📝</div>
+          <h3>Apply for Admission</h3>
+          <p>Submit your child's admission form online in a few minutes. We'll review and follow up.</p>
+          <p style="margin-top:14px;"><a href="admission.html" class="btn btn-outline" style="padding:9px 18px;font-size:.85rem;">Start Application</a></p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="icon">📅</div>
+          <h3>Book an Appointment</h3>
+          <p>Meet the Principal or Teacher-in-Charge at a time that works — pick a date, time, and reason.</p>
+          <p style="margin-top:14px;"><a href="appointment.html" class="btn btn-outline" style="padding:9px 18px;font-size:.85rem;">Book Now</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About teaser -->
+  <section class="section">
+    <div class="container grid-2" style="align-items:center;">
+      <div class="reveal">
+        <span class="eyebrow">About us</span>
+        <h2 style="margin-top:.4em;">A school built on knowledge and character</h2>
+        <p id="about-teaser">Loading…</p>
+        <a href="about.html" class="btn btn-primary">Read our full story</a>
+      </div>
+      <div class="reveal">
+        <div class="feature-card" style="padding:32px;">
+          <div class="divider-gold"></div>
+          <h3>Our facilities</h3>
+          <ul class="prose" id="facility-list" style="list-style:disc;margin-left:1.2em;"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  (function(){
+    const s = DB.getSettings();
+    const stats = DB.getStats();
+
+    document.getElementById("hero-lead").textContent = s.tagline + " " + s.mission;
+    document.getElementById("stat-students").textContent = stats.students;
+    document.getElementById("stat-est").textContent = s.established;
+    document.getElementById("stat-notices").textContent = stats.notices;
+    document.getElementById("seal-year").textContent = s.established;
+    document.getElementById("seal-sub").textContent = s.schoolName;
+    document.getElementById("about-teaser").textContent = s.description.slice(0, 220) + (s.description.length > 220 ? "…" : "");
+
+    const facilityList = document.getElementById("facility-list");
+    facilityList.innerHTML = s.facilities.slice(0,4).map(f => `<li>${UI.escapeHtml(f)}</li>`).join("");
+
+    const notices = DB.getNotices();
+    const grid = document.getElementById("notice-grid");
+    if (notices.length === 0) {
+      grid.innerHTML = `<p class="board-empty">No notices posted right now. Check back soon.</p>`;
+    } else {
+      grid.innerHTML = notices.slice(0, 6).map(n => `
+        <div class="notice-card">
+          <span class="notice-pin"></span>
+          <span class="date">${UI.formatDate(n.date)}</span>
+          <h4>${UI.escapeHtml(n.title)}</h4>
+          <p>${UI.escapeHtml(n.body)}</p>
+        </div>
+      `).join("");
+    }
+
+    UI.initReveal();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book an Appointment — Nadia Govt. Modal Madrasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="breadcrumb">Appointments</span>
+      <h1>Book an Appointment</h1>
+      <p>Meet with the Principal or your child's Class Teacher. Choose who you'd like to see, then pick a date, time, and reason.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="max-width:760px;">
+      <div class="form-card">
+        <div class="alert alert-success" id="form-success">✅ <span></span></div>
+        <div class="alert alert-error" id="form-error">⚠️ <span>Please complete all required fields.</span></div>
+
+        <form id="appt-form" novalidate>
+          <div class="field" id="f-staff">
+            <label>Who would you like to meet? *</label>
+            <div class="staff-pick" id="staff-pick"></div>
+            <div class="error-msg">Select who you'd like to meet.</div>
+          </div>
+
+          <div class="field" id="f-teacher-class" style="display:none;">
+            <label for="i-teacher-class">Which class? *</label>
+            <select id="i-teacher-class">
+              <option value="">Select a class</option>
+            </select>
+            <div class="hint" id="teacher-class-hint"></div>
+            <div class="error-msg">Select the class so we know which teacher to book.</div>
+          </div>
+
+          <div class="form-row">
+            <div class="field" id="f-name">
+              <label for="i-name">Your name *</label>
+              <input type="text" id="i-name" placeholder="Full name">
+              <div class="error-msg">Enter your name.</div>
+            </div>
+            <div class="field" id="f-phone">
+              <label for="i-phone">Phone number *</label>
+              <input type="tel" id="i-phone" placeholder="e.g. 01XXXXXXXXX">
+              <div class="error-msg">Enter a valid phone number.</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field" id="f-date">
+              <label for="i-date">Preferred date *</label>
+              <input type="date" id="i-date">
+              <div class="error-msg">Choose a future date.</div>
+            </div>
+            <div class="field" id="f-time">
+              <label for="i-time">Preferred time *</label>
+              <input type="time" id="i-time">
+              <div class="error-msg">Choose a time.</div>
+            </div>
+          </div>
+
+          <div class="field" id="f-reason">
+            <label for="i-reason">Reason for appointment *</label>
+            <textarea id="i-reason" placeholder="Briefly describe what you'd like to discuss"></textarea>
+            <div class="error-msg">Tell us the reason for the meeting.</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Request Appointment</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  (function(){
+    const s = DB.getSettings();
+    const classTeachers = s.classTeachers || {};
+    const classNames = Object.keys(classTeachers);
+
+    const staffOptions = [
+      { id: "principal", role: "Principal", name: s.principalName, initial: "P" },
+      { id: "class_teacher", role: "Class Teacher", name: "Pick a class to see the teacher", initial: "C" },
+    ];
+
+    const pickWrap = document.getElementById("staff-pick");
+    pickWrap.innerHTML = staffOptions.map(o => `
+      <div class="staff-card" data-id="${o.id}" tabindex="0" role="button" aria-pressed="false">
+        <div class="avatar">${o.initial}</div>
+        <h4>${UI.escapeHtml(o.role)}</h4>
+        <div class="role" data-role-name>${UI.escapeHtml(o.name)}</div>
+      </div>
+    `).join("");
+
+    const classField = document.getElementById("f-teacher-class");
+    const classSelect = document.getElementById("i-teacher-class");
+    const classHint = document.getElementById("teacher-class-hint");
+    classSelect.innerHTML += classNames.map(c => `<option value="${UI.escapeHtml(c)}">${UI.escapeHtml(c)}</option>`).join("");
+
+    function updateClassTeacherCardName(){
+      const chosen = classSelect.value;
+      const card = pickWrap.querySelector('[data-id="class_teacher"] [data-role-name]');
+      if (chosen && classTeachers[chosen]) {
+        card.textContent = classTeachers[chosen];
+        classHint.textContent = `You'll meet ${classTeachers[chosen]}, Class ${chosen} teacher.`;
+      } else {
+        card.textContent = "Pick a class to see the teacher";
+        classHint.textContent = "";
+      }
+    }
+    classSelect.addEventListener("change", () => {
+      updateClassTeacherCardName();
+      if (classField.classList.contains("invalid") && classSelect.value) {
+        classField.classList.remove("invalid");
+      }
+    });
+
+    let selectedStaff = null;
+    function selectStaff(id){
+      selectedStaff = id;
+      pickWrap.querySelectorAll(".staff-card").forEach(c => {
+        const isSel = c.dataset.id === id;
+        c.classList.toggle("selected", isSel);
+        c.setAttribute("aria-pressed", isSel);
+      });
+      document.getElementById("f-staff").classList.remove("invalid");
+      classField.style.display = id === "class_teacher" ? "block" : "none";
+      if (id !== "class_teacher") {
+        classSelect.value = "";
+        classField.classList.remove("invalid");
+        updateClassTeacherCardName();
+      }
+    }
+    pickWrap.querySelectorAll(".staff-card").forEach(c => {
+      c.addEventListener("click", () => selectStaff(c.dataset.id));
+      c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); selectStaff(c.dataset.id); } });
+    });
+    selectStaff(staffOptions[0].id); // pre-select Principal by default
+
+    const todayISO = new Date().toISOString().slice(0,10);
+    document.getElementById("i-date").min = todayISO;
+
+    const form = document.getElementById("appt-form");
+    const successBox = document.getElementById("form-success");
+    const errorBox = document.getElementById("form-error");
+
+    const fields = {
+      name:   { el: document.getElementById("i-name"),   wrap: document.getElementById("f-name") },
+      phone:  { el: document.getElementById("i-phone"),  wrap: document.getElementById("f-phone") },
+      date:   { el: document.getElementById("i-date"),   wrap: document.getElementById("f-date") },
+      time:   { el: document.getElementById("i-time"),   wrap: document.getElementById("f-time") },
+      reason: { el: document.getElementById("i-reason"), wrap: document.getElementById("f-reason") },
+    };
+
+    function setInvalid(field, invalid){ field.wrap.classList.toggle("invalid", invalid); }
+
+    function validate(){
+      let ok = true;
+      successBox.classList.remove("show");
+
+      const staffOk = !!selectedStaff;
+      document.getElementById("f-staff").classList.toggle("invalid", !staffOk);
+      if (!staffOk) ok = false;
+
+      if (selectedStaff === "class_teacher") {
+        const classOk = !!classSelect.value;
+        classField.classList.toggle("invalid", !classOk);
+        if (!classOk) ok = false;
+      }
+
+      if (!fields.name.el.value.trim()) { setInvalid(fields.name, true); ok = false; } else setInvalid(fields.name, false);
+
+      const digits = fields.phone.el.value.replace(/\D/g, "");
+      const phoneOk = digits.length >= 10;
+      setInvalid(fields.phone, !phoneOk); if (!phoneOk) ok = false;
+
+      const dateOk = !!fields.date.el.value && fields.date.el.value >= todayISO;
+      setInvalid(fields.date, !dateOk); if (!dateOk) ok = false;
+
+      const timeOk = !!fields.time.el.value;
+      setInvalid(fields.time, !timeOk); if (!timeOk) ok = false;
+
+      if (!fields.reason.el.value.trim()) { setInvalid(fields.reason, true); ok = false; } else setInvalid(fields.reason, false);
+
+      errorBox.classList.toggle("show", !ok);
+      return ok;
+    }
+
+    Object.values(fields).forEach(f => {
+      f.el.addEventListener("input", () => { if (f.wrap.classList.contains("invalid")) validate(); });
+      f.el.addEventListener("change", () => { if (f.wrap.classList.contains("invalid")) validate(); });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+
+      const staffMeta = staffOptions.find(o => o.id === selectedStaff);
+      const isClassTeacher = selectedStaff === "class_teacher";
+      const record = DB.addAppointment({
+        withWhom: isClassTeacher ? `Class Teacher (Class ${classSelect.value})` : staffMeta.role,
+        withName: isClassTeacher ? classTeachers[classSelect.value] : staffMeta.name,
+        visitorName: fields.name.el.value.trim(),
+        phone: fields.phone.el.value.trim(),
+        date: fields.date.el.value,
+        time: fields.time.el.value,
+        reason: fields.reason.el.value.trim(),
+      });
+
+      successBox.querySelector("span").textContent =
+        `Appointment requested with ${record.withWhom} on ${UI.formatDate(record.date)} at ${record.time}. Reference ID: ${record.id}.`;
+      successBox.classList.add("show");
+      errorBox.classList.remove("show");
+      form.reset();
+      selectedStaff = null;
+      pickWrap.querySelectorAll(".staff-card").forEach(c => c.classList.remove("selected"));
+      classField.style.display = "none";
+      classSelect.value = "";
+      updateClassTeacherCardName();
+      selectStaff(staffOptions[0].id);
+      UI.toast("Appointment request sent.");
+    });
+  })();
+</script>
+</body>
+</html>
